@@ -1,81 +1,80 @@
-# Chatbot Evaluation
+# Chatbot Evaluation Framework
 
-A small repository for evaluating chatbot responses across datasets and metrics. This project organizes prompts, model outputs, and evaluation scripts to enable reproducible assessments of conversational agents.
+This repository contains a comprehensive, automated framework for evaluating the performance of a conversational AI agent designed for empathetic communication with teenagers. It uses a scenario-based approach, an AI-powered user simulator, and an AI-based evaluator to provide consistent and repeatable testing.
 
-## Goals
-- Provide a reproducible evaluation pipeline for chatbot outputs.
-- Track metrics (automatic and human) across experiments.
-- Make it easy to add models, datasets, and new metrics.
+## Features
 
-## Quickstart
+- **Scenario-Based Testing**: Define a wide range of test cases in a simple CSV file (`scenarios.csv`), including user personas, situations, and initial prompts.
+- **AI-Powered User Simulation**: The test runner uses a separate LLM to simulate a teenager's responses, creating dynamic and realistic conversations.
+- **LLM-as-Judge Evaluation**: A dedicated evaluator LLM scores each conversation against a detailed, customizable rubric (`evaluation_metric.md`).
+- **Structured Reporting**: Test results are saved in a structured `results.csv` file, with each evaluation criterion in its own column for easy analysis.
+- **Detailed Transcripts**: Full conversation transcripts, including the final evaluation, are saved for each test run, allowing for in-depth qualitative analysis.
+- **Robust Error Handling**: The test runner includes exponential backoff retry logic to handle API rate limits gracefully.
 
-Prerequisites
-- Python 3.8+
-- pip
+## Project Structure
 
-Install
+```
+.
+├── .env                  # For storing API keys and other secrets
+├── README.md             # This file
+├── basic_prompt.txt      # The base system prompt for the chatbot
+├── evaluation_metric.md  # The rubric used by the evaluator model
+├── requirements.txt      # Python dependencies for the project
+├── results.csv           # A log of all evaluation scores
+├── scenarios.csv         # The list of test cases to be run
+├── test_runner.py        # The main script for the automated evaluation
+└── transcripts/          # A directory where all conversation logs are saved
+```
+
+## Getting Started
+
+Follow these steps to set up and run the automated evaluation framework.
+
+### 1. Set Up Your Environment
+
+It is recommended to use a Conda environment to manage the project's dependencies.
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+# Create and activate a new Conda environment
+conda create --name chatbot-eval python=3.11
+conda activate chatbot-eval
+```
+
+### 2. Install Dependencies
+
+Install all the necessary Python packages from the `requirements.txt` file.
+
+```bash
 pip install -r requirements.txt
 ```
 
-Run evaluation (example)
+### 3. Configure Your API Key
+
+The script requires a Google AI API key to interact with the Gemini models.
+
+1.  Create a file named `.env` in the root of the project.
+2.  Add your API key to the `.env` file like this:
+    ```
+    GOOGLE_API_KEY="YOUR_API_KEY_HERE"
+    ```
+
+## Running the Tests
+
+To run the full evaluation suite, execute the `test_runner.py` script from your terminal:
+
 ```bash
-# generate or place model outputs in ./outputs and datasets in ./data
-python -m eval.run --config configs/default.yaml
+python test_runner.py
 ```
 
-## Project layout
-- data/           — datasets and ground-truth references
-- outputs/        — model-generated outputs (per-experiment)
-- eval/           — evaluation scripts and metric implementations
-- configs/        — experiment configuration files
-- notebooks/      — analysis and plotting notebooks
-- README.md       — this file
+The script will then:
+1.  Read the scenarios from `scenarios.csv`.
+2.  For each scenario, run a simulated conversation between the user and the chatbot.
+3.  Evaluate the conversation using the criteria in `evaluation_metric.md`.
+4.  Save the transcript and results.
 
-## Datasets
-Place datasets in data/ as JSONL or CSV. Each record should include:
-- id
-- prompt
-- reference (optional)
+## Understanding the Output
 
-Example JSONL record:
-{"id": "1", "prompt": "Hello", "reference": "Hi there!"}
+After a successful run, you will find two main outputs:
 
-## Evaluation protocol
-- Automatic metrics: BLEU, ROUGE, METEOR (configurable)
-- Task-specific metrics: intent accuracy, slot F1 (if applicable)
-- Human evaluation: provide CSV/JSONL with rater judgments (columns: id, rater, score, comment)
-
-Reproduce an evaluation:
-1. Ensure outputs for a model are in outputs/<model>/
-2. Update configs/<experiment>.yaml with dataset, model path, and metrics
-3. Run the eval script and view results in outputs/<model>/results/
-
-## Metrics
-- Report both aggregate (mean, median) and per-example scores.
-- Include confidence intervals or bootstrapped standard errors when possible.
-- Save full per-example metrics for error analysis.
-
-## Contribution
-- Add new metrics under eval/metrics and include tests.
-- Add datasets to data/ with a README describing format and source.
-- Open a pull request with a clear description and tests where applicable.
-
-## Testing
-Run unit tests:
-```bash
-pytest
-```
-
-## Reproducibility
-- Pin dependencies in requirements.txt.
-- Commit config files used for experiments.
-- Save random seeds and environment details in experiment outputs.
-
-## License
-Specify the license used for this repository (e.g., MIT). Update LICENSE file accordingly.
-
-## Contact
-For questions or contributions, open an issue or PR in this repository.
+-   **Individual Transcripts**: In the `transcripts/` directory, you will find a `.txt` file for each scenario that was run. Each file contains the full conversation and the detailed JSON evaluation at the end.
+-   **Aggregated Results**: A `results.csv` file will be created or updated in the root directory. This file contains a summary of all the scores for each test run, making it easy to track performance and regressions over time.
