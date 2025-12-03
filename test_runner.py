@@ -21,7 +21,9 @@ CLASSIFIER_MODEL = "gemini-2.0-flash"
 # The chatbot being tested
 agent_llm = ChatGoogleGenerativeAI(
     model = AGENT_MODEL,
-    temperature = 0.7
+    temperature = 0.2,
+    top_k = 40,
+    max_output_tokens = 256
 )
 
 class AgentState(TypedDict):
@@ -178,18 +180,50 @@ def evaluate_conversation(transcript: str, rubric: str) -> dict:
         print(f"Error parsing evaluation response: {e}")
         return {"error": "Failed to parse evaluation JSON", "raw_response": response.content}
 
-def format_transcript(conversation_history: List[Union[SystemMessage, HumanMessage, AIMessage]]) -> str:
+def format_transcript(conversation_history: List[Union[SystemMessage, HumanMessage, AIMessage]], scenario: dict = None) -> str:
     """Formats the conversation history into a human-readable string."""
     transcript = ""
+    
+    # Handle System Prompt and Scenario Info first
     for message in conversation_history:
         if isinstance(message, SystemMessage):
             transcript += f"System: {message.content}\n\n"
+            if scenario:
+                transcript += "--- SCENARIO INFO ---\n"
+                transcript += f"Persona: {scenario.get('persona', 'N/A')}\n"
+                transcript += f"Age: {scenario.get('age', 'N/A')}\n"
+                transcript += f"Situation: {scenario.get('situation', 'N/A')}\n"
+                transcript += "----------------------\n\n"
             transcript += '################################################################\n\n'
-        elif isinstance(message, HumanMessage):
-            transcript += f"User: {message.content}\n\n"
-        elif isinstance(message, AIMessage):
-            transcript += f"Chatbot: {message.content}\n\n"
-            transcript += '----------------------------------------------------------------\n\n'
+            break # Stop after processing the initial system message block
+
+    # Process conversation turns
+    turn_number = 1
+    # Find the index of the first HumanMessage
+    first_human_message_index = -1
+    for i, message in enumerate(conversation_history):
+        if isinstance(message, HumanMessage):
+            first_human_message_index = i
+            break
+            
+    if first_human_message_index != -1:
+        # Iterate through the conversation from the first human message
+        for i in range(first_human_message_index, len(conversation_history), 2):
+            transcript += f"--- Turn {turn_number} ---\n"
+            
+            # User's message
+            user_message = conversation_history[i]
+            transcript += f"User: {user_message.content}\n\n"
+
+            # Chatbot's response (if it exists)
+            if i + 1 < len(conversation_history):
+                chatbot_message = conversation_history[i+1]
+                if isinstance(chatbot_message, AIMessage):
+                    transcript += f"Chatbot: {chatbot_message.content}\n\n"
+                    transcript += '----------------------------------------------------------------\n\n'
+            
+            turn_number += 1
+            
     return transcript
 
 # --- 4. Report + Regression Tracking ---
@@ -275,12 +309,14 @@ def run_single_scenario(scenario: dict, system_prompt: str, rubric: str, output_
     try:
         # Run the conversation using the full scenario data
         conversation_history = run_conversation(agent_under_test, system_prompt, scenario)
-        transcript = format_transcript(conversation_history)
+        transcript = format_transcript(conversation_history, scenario)
         
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         transcript_filename = os.path.join(output_dir, f"{timestamp}_scenario_{scenario['scenario_id']}.txt")
         
-        evaluation_scores = evaluate_conversation(transcript, rubric)
+        # We need a version of the transcript without the scenario header for the evaluator
+        evaluator_transcript = format_transcript(conversation_history)
+        evaluation_scores = evaluate_conversation(evaluator_transcript, rubric)
         
         # Save the transcript and the evaluation together
         with open(transcript_filename, "w", encoding="utf-8") as f:
