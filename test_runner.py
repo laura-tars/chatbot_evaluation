@@ -3,6 +3,7 @@ import csv
 import datetime
 import json
 import time
+import tempfile
 from typing import TypedDict, List, Union
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langgraph.graph import StateGraph, START, END
@@ -11,11 +12,10 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
 load_dotenv()
-
-AGENT_MODEL = "gemini-2.0-flash-exp"
-USER_SIMULATOR_MODEL = "gemini-2.0-flash-exp"
+AGENT_MODEL = "gemini-2.0-flash"
+USER_SIMULATOR_MODEL = "gemini-2.0-flash"
 EVALUATOR_MODEL = "gemini-2.5-pro"
-CLASSIFIER_MODEL = "gemini-2.0-flash-exp"
+CLASSIFIER_MODEL = "gemini-2.0-flash"
 
 # --- Agent Definition ---
 # The chatbot being tested
@@ -193,21 +193,62 @@ def format_transcript(conversation_history: List[Union[SystemMessage, HumanMessa
     return transcript
 
 # --- 4. Report + Regression Tracking ---
-def save_results(results_list: List[dict], file_path: str):
-    """Saves the evaluation results to a CSV file."""
-    if not results_list:
+def append_result_to_csv(result: dict, file_path: str):
+    """Appends a single result dict to a CSV file.
+    If the file does not exist, it is created with headers from the result keys.
+    If the file exists but the result has new keys, the CSV is rewritten with
+    the superset of headers so all rows align.
+    """
+    # Ensure parent directory exists
+    os.makedirs(os.path.dirname(file_path) or '.', exist_ok=True)
+
+    if not os.path.isfile(file_path):
+        # Create new file with headers from this result
+        fieldnames = sorted(result.keys())
+        with open(file_path, 'w', newline='', encoding='utf-8') as csvfile:
+            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerow({k: result.get(k, '') for k in fieldnames})
         return
 
-    # Dynamically get all possible fieldnames from the list of dictionaries
-    fieldnames = sorted(list(set(key for res in results_list for key in res.keys())))
-    
-    file_exists = os.path.isfile(file_path)
-    with open(file_path, 'w', newline='', encoding='utf-8') as csvfile:
-        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-        
-        if not file_exists:
+    # File exists: read existing rows and headers
+    with open(file_path, 'r', newline='', encoding='utf-8') as csvfile:
+        reader = csv.DictReader(csvfile)
+        existing_fieldnames = reader.fieldnames or []
+        existing_rows = list(reader)
+
+    new_fieldnames = sorted(set(existing_fieldnames) | set(result.keys()))
+
+    if new_fieldnames == existing_fieldnames:
+        # Simple append
+        with open(file_path, 'a', newline='', encoding='utf-8') as csvfile:
+            writer = csv.DictWriter(csvfile, fieldnames=existing_fieldnames)
+            writer.writerow({k: result.get(k, '') for k in existing_fieldnames})
+        return
+
+    # Need to rewrite file with expanded headers
+    dir_name = os.path.dirname(file_path)
+    fd, tmp_path = tempfile.mkstemp(dir=dir_name or None)
+    os.close(fd)
+    try:
+        with open(tmp_path, 'w', newline='', encoding='utf-8') as tmpf:
+            writer = csv.DictWriter(tmpf, fieldnames=new_fieldnames)
             writer.writeheader()
-        writer.writerows(results_list)
+            # Write old rows padded with empty values for new columns
+            for row in existing_rows:
+                padded = {k: row.get(k, '') for k in new_fieldnames}
+                writer.writerow(padded)
+            # Write the new result
+            writer.writerow({k: result.get(k, '') for k in new_fieldnames})
+        # Replace original file atomically
+        os.replace(tmp_path, file_path)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
+
 
 # --- 5. Main Execution with Retry Logic ---
 
@@ -224,7 +265,7 @@ def is_rate_limit_error(exception):
     wait=wait_exponential(multiplier=2, min=5, max=60),
     stop=stop_after_attempt(5)
 )
-def run_single_scenario(scenario: dict, system_prompt: str, rubric: str) -> dict:
+def run_single_scenario(scenario: dict, system_prompt: str, rubric: str, output_dir: str) -> dict:
     """
     Runs a single scenario, including conversation and evaluation,
     with exponential backoff retry logic.
@@ -237,7 +278,7 @@ def run_single_scenario(scenario: dict, system_prompt: str, rubric: str) -> dict
         transcript = format_transcript(conversation_history)
         
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        transcript_filename = f"transcripts/{timestamp}_scenario_{scenario['scenario_id']}.txt"
+        transcript_filename = os.path.join(output_dir, f"{timestamp}_scenario_{scenario['scenario_id']}.txt")
         
         evaluation_scores = evaluate_conversation(transcript, rubric)
         
@@ -270,26 +311,36 @@ def run_single_scenario(scenario: dict, system_prompt: str, rubric: str) -> dict
 
 # --- Main Execution ---
 def main():
-    scenarios = load_scenarios("scenarios.csv")
+    scenario_file = "scenarios_edge_cases.csv"
+    prompt_file = "basic_prompt_1.txt"
+
+    scenarios = load_scenarios(scenario_file)
     
+    with open(prompt_file, "r", encoding="utf-8") as f:
+        system_prompt = f.read()
+
     with open("evaluation_metric.md", "r", encoding="utf-8") as f:
         rubric = f.read()
-
-    with open("basic_prompt.txt", "r", encoding="utf-8") as f:
-        system_prompt = f.read()
     
+    # Create a unique output directory for this run
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    results_file = f"transcripts/{timestamp}_results.csv"
-    all_results = []
-    
+    scenario_name = os.path.splitext(os.path.basename(scenario_file))[0]
+    prompt_name = os.path.splitext(os.path.basename(prompt_file))[0]
+
+    output_dir = f"results/{timestamp}_{scenario_name}_{prompt_name}"
+    os.makedirs(output_dir, exist_ok=True)
+
+    results_file = os.path.join(output_dir, "results.csv")
+
     for i, scenario in enumerate(scenarios):
         scenario['scenario_id'] = i + 1 # Add scenario ID for logging
-        result = run_single_scenario(scenario, system_prompt, rubric)
+        result = run_single_scenario(scenario, system_prompt, rubric, output_dir)
         if result:
-            all_results.append(result)
+            # Append the single result to the CSV so it's available while running
+            append_result_to_csv(result, results_file)
+            print(f"Saved result for scenario {scenario['scenario_id']} -> {results_file}")
         time.sleep(2) # Short delay between scenarios to be safe
 
-    save_results(all_results, results_file)
     print(f"All scenarios complete. Results saved to {results_file}")
 
 if __name__ == "__main__":
