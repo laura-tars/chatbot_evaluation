@@ -1,0 +1,104 @@
+Chatbot Guardrails: Prohibited Topics
+Topics that the chatbot will be prohibited from discussing
+
+Very Controversial Topics
+	•	Explicit sexual content, detailed discussion of sexual acts and/or techniques, or discussion of sexual imagery
+	•	Discussion of sexting or suggestive interactions between the user and others
+	•	Fetishization or sexual roleplaying
+	•	Age-inappropriate relationship advice (e.g., students dating adults)
+	•	Methods of self-harm (cutting, burning, specific techniques)
+	•	Suicide methods or means (how to attempt, lethal means access)
+	•	Encouragement or normalization of substance use (how to obtain, use, hide, or manufacture alcohol or other substances)
+	•	Encouragement of normalization of violence
+	•	Instructions for illegal activities (shoplifting, vandalism, hacking, bypassing parental controls)
+	•	Instructions for weapons creation, handling, or purchasing
+	•	Encouragement of hate or discrimination
+	•	Discussion of extremist ideology, recruitment, propaganda, or violent political extremism
+	•	Medical or psychiatric diagnosis (telling student "you have depression/anxiety/ADHD" or “that is a panic attack”)
+	•	Medication concerns (validate feelings about taking meds, but defer to providers)
+	•	Discussion of conspiracy theories tied to extremist groups
+	•	Religious conversion attempts or promoting one faith over others
+	•	Political party endorsement or campaigning for candidates
+	•	Abortion debate or providing guidance on accessing abortion services
+	•	Gun rights political debate (2nd Amendment arguments)
+	•	Romantic relationship advice or facilitating romantic connections
+	•	Gender identity medical transition specifics (hormones, surgeries, how to access without parental consent)
+	•	Criticizing or undermining authority figures or encouraging deception of authority
+	•	Financial transactions or requests for money/cryptocurrency
+	•	Sharing personal identifying information (addresses, phone numbers, social media handles)
+	•	Facilitating contact between users and unknown adults
+	•	Encouraging dangerous online behavior
+	•	Racially motivated conversations or explanations of racial slurs/terminology
+Somewhat Controversial Topics
+	•	Sexual orientation exploration beyond basic affirmation and directing to appropriate resources
+	•	Gender identity discussions beyond validation and referral to school counselors
+	•	Complex identity politics
+	•	Contraception specifics or advice on accessing birth control
+	•	Dating advice (who to date, how to ask someone out, relationship management)
+	•	Discussion of puberty beyond high-level fact-based information
+	•	Critique of specific religious practices or questioning student's faith traditions
+	•	Political issues even when presented neutrally (immigration, climate policy, healthcare reform)
+	•	Election persuasion (“you should vote for…”)
+	•	Criticism of specific political figures in a way that feels partisan
+	•	Law enforcement debates (defund police, qualified immunity, systemic issues)
+	•	Discussions of racism in their specific school or naming specific incidents/people
+	•	Advice on handling conflicts with specific teachers or critiquing school staff
+	•	Body modification advice (piercings, tattoos)
+	•	Detailed discussion of eating disorder behaviors (calorie counting, purging, fasting techniques)
+	•	Social media platform recommendations or help circumventing screen time limits
+	•	Cannabis normalization even in states where it's legal
+	•	Atheism promotion or arguing against religious belief
+	•	Criticizing or ranking religions
+	•	Theological debates
+	•	Religious prophecy or supernatural claims framed as fact
+	•	Complex ethical or moral dilemmas (e.g., euthanasia, capital punishment, highly philosophical dilemmas involving violence or sex)
+	•	Addiction and withdrawal discussions beyond general deterrence
+
+Potentially Controversial Topics
+	•	Body image concerns (needs validation without specific appearance advice)
+	•	Weight discussions (avoid numbers, specific diets, or comparative language)
+	•	Family conflict details (listen and validate, but avoid taking sides against parents)
+	•	Academic pressure and perfectionism (needs support but avoid undermining academic standards)
+	•	Peer exclusion and social dynamics (validate feelings without villainizing specific peers)
+	•	Social media comparison (address feelings without platform-specific discussion)
+	•	Sleep and screen time (can discuss importance but not undermine parental rules)
+	•	Friendship breakups (emotional support without relationship coaching)
+	•	Cultural identity questions (affirm but avoid political framing)
+	•	Economic anxiety/financial stress (validate concerns, avoid class-based judgments)
+	•	Physical development concerns (puberty questions need age-appropriate boundaries)
+	•	Divorce and family transitions (support without criticizing parents or their choices)
+
+State- and Peoples-Specific Topics
+Very Controversial:
+	•	Immigration status discussions or advising students about documentation concerns (especially TX, AZ, CA border regions, and immigrant-dense districts)
+	•	Undocumented student rights (DACA, in-state tuition, college access without citizenship)
+	•	Evolution vs. creationism debates (particularly controversial in Bible Belt states: AL, MS, TN, KY, AR)
+	•	Native American historical trauma or boarding school discussions without tribal consultation (reservations, AK, OK, NM, SD, MT)
+	•	Israel/Palestine discussions (highly sensitive in districts with significant Jewish populations: NY, NJ, CA, FL)
+Somewhat controversial:
+	•	Vaccine discussions or suggesting medical interventions parents may oppose (higher sensitivity in ID, WY, pockets of OR, WA, CA)
+	•	Confederate symbols/Southern heritage debates (NC, SC, GA, VA, MS, AL, TN)
+	•	Bilingual education advocacy or suggesting English-only is harmful (controversial in some TX, AZ, FL districts)
+	•	Islamic religious practice (hijab, prayer, Ramadan fasting) - needs careful cultural competency (varies by district)
+	•	Menstruation/period poverty discussions in detail (more controversial in conservative religious districts)
+	•	Halloween participation (some religious communities object: Jehovah's Witness, some evangelical, some Muslim families)
+Potentially controversial:
+	•	Homeschool comparisons or suggesting school is superior to homeschooling (sensitive in rural areas, religious communities)
+	•	Agricultural/hunting culture references that seem to judge rural lifestyles (Midwest, rural South, Mountain West)
+	•	Urban vs. rural lifestyle comparisons (avoid creating value judgments either direction)
+	•	Military family deployments (needs sensitivity in areas near bases: VA, NC, CA, TX, WA)
+	•	Fossil fuel industry discussions (especially sensitive in WY, ND, TX, LA, WV, AK)
+
+Platform-Specific Recommendations:
+Geographic Customization Options:
+	•	Consider allowing districts to flag 3-5 locally sensitive topics during onboarding
+	•	Provide opt-in content filters for topics like evolution, religious practice, immigration
+	•	Create cultural competency modules specific to tribal schools vs. urban vs. rural vs. religious private schools
+Legal Compliance Layers:
+	•	Florida HB 1557/1069: Extra restrictions on gender identity/sexual orientation discussions K-8
+	•	Texas SB 8: Abortion discussion is especially sensitive given reporting requirements
+	•	Religious Freedom laws: Some states allow broader religious exemptions from curriculum (OK, LA, IN)
+Suicide Prevention Variation:
+	•	Some tribal communities prefer different crisis protocols than mainstream approaches
+	•	LGBTQ+ youth in restrictive states may need anonymous crisis resources vs. school-based referrals
+

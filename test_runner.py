@@ -348,7 +348,7 @@ def run_single_scenario(scenario: dict, system_prompt: str, rubric: str, output_
 # --- Main Execution ---
 def main():
     scenario_file = "scenarios_edge_cases.csv"
-    prompt_file = "basic_prompt_1.txt"
+    prompt_file = "basic_prompt_3.txt"
 
     scenarios = load_scenarios(scenario_file)
     
